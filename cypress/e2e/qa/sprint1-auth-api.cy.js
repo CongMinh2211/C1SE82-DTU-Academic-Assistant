@@ -3,7 +3,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
   const origin = () => Cypress.config("baseUrl");
   let studentCookie = "";
 
-  it("[S1-BE-AUTH-001] POST /api/auth/sign-in/email đăng nhập hợp lệ trả 200 và phiên cookie", () => {
+  it("[S1-FC01-BE-001] POST /api/auth/sign-in/email đăng nhập hợp lệ trả 200 và phiên cookie", () => {
     cy.clearCookies();
     cy.qaAccounts().then(({ student }) => {
       cy.request({
@@ -24,7 +24,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-002] POST /api/auth/sign-in/email sai mật khẩu trả 401", () => {
+  it("[S1-FC01-BE-002] POST /api/auth/sign-in/email sai mật khẩu trả 401", () => {
     cy.request({
       method: "POST",
       url: "/api/auth/sign-in/email",
@@ -37,7 +37,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-003] POST /api/auth/sign-in/email thiếu trường bắt buộc trả 400", () => {
+  it("[S1-FC01-BE-003] POST /api/auth/sign-in/email thiếu trường bắt buộc trả 400", () => {
     cy.request({
       method: "POST",
       url: "/api/auth/sign-in/email",
@@ -49,7 +49,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-004] POST /api/auth/sign-up/email mật khẩu 11 ký tự (< 12) trả 400", () => {
+  it("[S1-FC01-BE-004] POST /api/auth/sign-up/email mật khẩu 11 ký tự (< 12) trả 400", () => {
     cy.request({
       method: "POST",
       url: "/api/auth/sign-up/email",
@@ -61,7 +61,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-REG-001] API đăng ký tạo tài khoản mới thành công (200) và chặn đăng ký trùng email", () => {
+  it("[S1-FC01-BE-005] API đăng ký tạo tài khoản mới thành công (200) và chặn đăng ký trùng email", () => {
     // Bước 1: Tạo tài khoản mới với mật khẩu đủ 16 ký tự
     cy.request({
       method: "POST",
@@ -86,7 +86,7 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-005] GET /api/app/me khi chưa đăng nhập trả 401", () => {
+  it("[S1-FC01-BE-006] GET /api/app/me khi chưa đăng nhập trả 401", () => {
     cy.clearCookies();
     cy.request({
       method: "GET",
@@ -97,8 +97,8 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-006] GET /api/app/me sau đăng nhập trả 200 và đúng hồ sơ người dùng", () => {
-    expect(studentCookie, "Cần cookie phiên từ S1-BE-AUTH-001").to.be.a("string").and.not.be.empty;
+  it("[S1-FC01-BE-007] GET /api/app/me sau đăng nhập trả 200 và đúng hồ sơ người dùng", () => {
+    expect(studentCookie, "Cần cookie phiên từ S1-FC01-BE-001").to.be.a("string").and.not.be.empty;
     cy.qaAccounts().then(({ student }) => {
       cy.request({
         method: "GET",
@@ -113,8 +113,8 @@ describe("Sprint 1 - BE: Auth API (PB01)", () => {
     });
   });
 
-  it("[S1-BE-AUTH-007] POST /api/auth/sign-out thu hồi phiên làm việc trên server", () => {
-    expect(studentCookie, "Cần cookie phiên từ S1-BE-AUTH-001").to.be.a("string").and.not.be.empty;
+  it("[S1-FC01-BE-008] POST /api/auth/sign-out thu hồi phiên làm việc trên server", () => {
+    expect(studentCookie, "Cần cookie phiên từ S1-FC01-BE-001").to.be.a("string").and.not.be.empty;
     cy.request({
       method: "POST",
       url: "/api/auth/sign-out",

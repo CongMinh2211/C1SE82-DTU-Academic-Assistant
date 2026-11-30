@@ -53,7 +53,7 @@ module.exports = defineConfig({
           stats: run.stats || {},
           tests: (run.tests || []).map((t) => {
             const fullTitle = Array.isArray(t.title) ? t.title.join(" > ") : String(t.title || "");
-            const idMatch = fullTitle.match(/\[(S\d+-(?:FE|BE|DOC)-[A-Z-]+-\d+)\]/);
+            const idMatch = fullTitle.match(/\[(S\d+-FC\d+-(?:FE|BE)-\d+|S\d+-DOC-(?:FE|BE)-\d+)\]/);
             const attempt = Array.isArray(t.attempts) && t.attempts.length ? t.attempts[t.attempts.length - 1] : null;
             const matchingScreenshots = (run.screenshots || [])
               .filter((s) => s.path && idMatch && s.path.includes(idMatch[1]))

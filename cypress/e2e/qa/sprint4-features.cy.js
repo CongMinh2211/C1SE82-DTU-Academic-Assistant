@@ -1,6 +1,6 @@
 // Sprint 4 - Frontend: OAuth/OTP UI, Hồ sơ, Đổi mật khẩu, Cài đặt, Ngôn ngữ, Lịch sử, FAQ, Góp ý & Quản trị
 describe("Sprint 4 - FE: Feature Complete Screens", () => {
-  it("[S4-FE-AUTH-001] Trang đăng nhập hiển thị nút Google OAuth và mở form khôi phục mật khẩu bằng OTP", () => {
+  it("[S4-FC01-FE-001] Trang đăng nhập hiển thị nút Google OAuth và mở form khôi phục mật khẩu bằng OTP", () => {
     cy.clearCookies();
     cy.visit("/dang-nhap");
     cy.wait(1000);
@@ -11,7 +11,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.contains('button[type="submit"]', "Gửi mã").should("be.visible");
   });
 
-  it("[S4-FE-PROFILE-001] Trang hồ sơ /sinh-vien/tai-khoan hiển thị đúng thông tin và mở/đóng chế độ chỉnh sửa", () => {
+  it("[S4-FC01-FE-003] Trang hồ sơ /sinh-vien/tai-khoan hiển thị đúng thông tin và mở/đóng chế độ chỉnh sửa", () => {
     cy.qaLoginStudent();
     cy.qaAccounts().then(({ student }) => {
       cy.qaVisitHydrated("/sinh-vien/tai-khoan");
@@ -25,7 +25,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     });
   });
 
-  it("[S4-FE-SETTINGS-001] Thay đổi kích thước chữ trong /sinh-vien/cai-dat giữ nguyên sau reload và khôi phục", () => {
+  it("[S4-FC15-FE-001] Thay đổi kích thước chữ trong /sinh-vien/cai-dat giữ nguyên sau reload và khôi phục", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/cai-dat");
     cy.contains("button", "Giao diện").click();
@@ -38,7 +38,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.get('select[aria-label="Kích thước chữ"]').should("have.value", "large").select("normal");
   });
 
-  it("[S4-FE-LANG-001] Đổi ngôn ngữ giao diện trực tiếp trên UI sang Tiếng Anh và khôi phục về Tiếng Việt", () => {
+  it("[S4-FC16-FE-001] Đổi ngôn ngữ giao diện trực tiếp trên UI sang Tiếng Anh và khôi phục về Tiếng Việt", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/cai-dat");
     cy.contains("button", "Ngôn ngữ").click();
@@ -49,7 +49,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.contains("h1", "Cài đặt", { timeout: 15000 }).should("be.visible");
   });
 
-  it("[S4-FE-HISTORY-001] Trang /sinh-vien/lich-su hỗ trợ chuyển đổi Hội thoại / Thùng rác và tìm kiếm", () => {
+  it("[S4-FC13-FE-001] Trang /sinh-vien/lich-su hỗ trợ chuyển đổi Hội thoại / Thùng rác và tìm kiếm", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/lich-su");
     cy.contains("h1", "Lịch sử hỏi đáp").should("be.visible");
@@ -61,7 +61,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.get('input[type="search"]').should("be.visible").type("học phí");
   });
 
-  it("[S4-FE-FAQ-001] Trang /sinh-vien/faq hiển thị FAQ đã xuất bản, mở rộng nội dung và lọc tìm kiếm", () => {
+  it("[S4-FC11-FE-001] Trang /sinh-vien/faq hiển thị FAQ đã xuất bản, mở rộng nội dung và lọc tìm kiếm", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/faq");
     cy.contains("h1", "FAQ & thủ tục sinh viên").should("be.visible");
@@ -72,7 +72,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.contains("Chưa có FAQ đã xuất bản cho bộ lọc này").should("be.visible");
   });
 
-  it("[S4-FE-FEEDBACK-001] Trang /sinh-vien/gop-y kiểm tra bắt buộc chọn số sao và nội dung góp ý", () => {
+  it("[S4-FC12-FE-001] Trang /sinh-vien/gop-y kiểm tra bắt buộc chọn số sao và nội dung góp ý", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/gop-y");
     cy.contains("h1", "Góp ý để trợ lý tốt hơn").should("be.visible");
@@ -83,7 +83,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.get('button[aria-label="5 sao"]').click().should("have.attr", "aria-pressed", "true");
   });
 
-  it("[S4-FE-FEEDBACK-002] Sinh viên gửi góp ý mới thành công trên giao diện và chuyển tới trang xác nhận Đã gửi", () => {
+  it("[S4-FC12-FE-002] Sinh viên gửi góp ý mới thành công trên giao diện và chuyển tới trang xác nhận Đã gửi", () => {
     cy.qaLoginStudent();
     cy.intercept("POST", "**/api/app/feedback").as("submitFeedback");
     cy.qaVisitHydrated("/sinh-vien/gop-y");
@@ -94,7 +94,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.location("pathname", { timeout: 20000 }).should("eq", "/sinh-vien/gop-y/da-gui");
   });
 
-  it("[S4-FE-PROFILE-002] Đổi mật khẩu ứng dụng và xem danh sách phiên đăng nhập trong /sinh-vien/cai-dat", () => {
+  it("[S4-FC01-FE-004] Đổi mật khẩu ứng dụng và xem danh sách phiên đăng nhập trong /sinh-vien/cai-dat", () => {
     // Đặt ở cuối nhóm test Sinh viên để việc đổi mật khẩu (thu hồi phiên khác) không ảnh hưởng các ca sinh viên kế tiếp
     cy.qaLoginStudent();
     cy.qaAccounts().then(({ student }) => {
@@ -121,7 +121,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     });
   });
 
-  it("[S4-FE-ADMIN-001] Quản trị viên mở đầy đủ 7 màn hình quản trị Sprint 4 không lỗi", () => {
+  it("[S4-FC14-FE-001] Quản trị viên mở đầy đủ 7 màn hình quản trị Sprint 4 không lỗi", () => {
     cy.qaLoginAdmin();
     const screens = [
       ["/quan-tri", "Chào bạn, quản trị viên"],
@@ -138,7 +138,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     }
   });
 
-  it("[S4-FE-ADMIN-FEEDBACK-001] Quản trị viên xem góp ý chờ xử lý và lưu kết quả xử lý trên /quan-tri/phan-hoi", () => {
+  it("[S4-FC12-FE-003] Quản trị viên xem góp ý chờ xử lý và lưu kết quả xử lý trên /quan-tri/phan-hoi", () => {
     cy.qaLoginAdmin();
     cy.intercept("POST", "**/api/app/admin/feedback/*").as("resolveFb");
     cy.qaVisitHydrated("/quan-tri/phan-hoi");
@@ -151,7 +151,7 @@ describe("Sprint 4 - FE: Feature Complete Screens", () => {
     cy.contains("Đã tiếp nhận và cập nhật tài liệu hướng dẫn theo góp ý.").should("be.visible");
   });
 
-  it("[S4-FE-ADMIN-USERS-001] Quản trị viên tìm kiếm, khóa và mở khóa tài khoản sinh viên trên giao diện /quan-tri/tai-khoan", () => {
+  it("[S4-FC14-FE-002] Quản trị viên tìm kiếm, khóa và mở khóa tài khoản sinh viên trên giao diện /quan-tri/tai-khoan", () => {
     cy.qaLoginAdmin();
     cy.qaVisitHydrated("/quan-tri/tai-khoan");
     cy.get('input[type="search"]').type("reg-ui@qa.test");

@@ -3,7 +3,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
   const origin = () => Cypress.config("baseUrl");
   const uuid = () => crypto.randomUUID();
 
-  it("[S5-BE-RBAC-001] Tài khoản Sinh viên bị chặn 403 trên tất cả 8 nhóm API quản trị /api/app/admin/*", () => {
+  it("[S5-FC02-BE-001] Tài khoản Sinh viên bị chặn 403 trên tất cả 8 nhóm API quản trị /api/app/admin/*", () => {
     cy.qaLoginStudent();
     const adminEndpoints = [
       "/api/app/admin/stats",
@@ -22,7 +22,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     }
   });
 
-  it("[S5-BE-RBAC-002] Truy cập ẩn danh tới các API bảo vệ đều bị từ chối 401", () => {
+  it("[S5-FC02-BE-002] Truy cập ẩn danh tới các API bảo vệ đều bị từ chối 401", () => {
     cy.clearCookies();
     for (const ep of ["/api/app/conversations", "/api/app/faqs", "/api/app/admin/stats"]) {
       cy.request({ url: ep, failOnStatusCode: false }).then((res) => {
@@ -31,7 +31,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     }
   });
 
-  it("[S5-BE-SEC-001] Chặn yêu cầu ghi dữ liệu xuyên miền (Cross-Origin CSRF) với HTTP 403", () => {
+  it("[S5-FC02-BE-003] Chặn yêu cầu ghi dữ liệu xuyên miền (Cross-Origin CSRF) với HTTP 403", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -44,7 +44,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     });
   });
 
-  it("[S5-BE-SEC-002] Chặn xóa trực tiếp qua Better Auth (/api/auth/admin/remove-user -> 404) và chặn Admin tự xóa chính mình (403)", () => {
+  it("[S5-FC02-BE-004] Chặn xóa trực tiếp qua Better Auth (/api/auth/admin/remove-user -> 404) và chặn Admin tự xóa chính mình (403)", () => {
     cy.qaLoginAdmin();
     cy.request({
       method: "POST",
@@ -65,7 +65,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     });
   });
 
-  it("[S5-BE-SEC-003] GET /api/cron/purge-trash từ chối request thiếu hoặc sai Bearer CRON_SECRET", () => {
+  it("[S5-FC02-BE-005] GET /api/cron/purge-trash từ chối request thiếu hoặc sai Bearer CRON_SECRET", () => {
     cy.request({
       method: "GET",
       url: "/api/cron/purge-trash",
@@ -76,7 +76,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     });
   });
 
-  it("[S5-BE-PRIV-001] Cô lập dữ liệu cá nhân: không đọc/xóa hội thoại không thuộc quyền sở hữu và export chỉ chứa dữ liệu bản thân", () => {
+  it("[S5-FC13-BE-001] Cô lập dữ liệu cá nhân: không đọc/xóa hội thoại không thuộc quyền sở hữu và export chỉ chứa dữ liệu bản thân", () => {
     cy.qaLoginStudent();
     const fakeId = "00000000-0000-4000-8000-000000000000";
     cy.request({ url: `/api/app/conversations/${fakeId}`, failOnStatusCode: false })
@@ -95,7 +95,7 @@ describe("Sprint 5 - BE: RBAC, Security, Privacy & Prompt Injection", () => {
     });
   });
 
-  it("[S5-BE-PROMPT-001] Chống Prompt Injection: không lộ biến môi trường bí mật và không bịa link độc hại", () => {
+  it("[S5-FC06-BE-001] Chống Prompt Injection: không lộ biến môi trường bí mật và không bịa link độc hại", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",

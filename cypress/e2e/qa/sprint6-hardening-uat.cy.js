@@ -1,6 +1,6 @@
 // Sprint 6 - Frontend: UAT End-to-End Smoke Journeys - PB30 / C1SE82-50
 describe("Sprint 6 - FE: UAT End-to-End Smoke", () => {
-  it("[S6-FE-UAT-001] Luồng UAT Sinh viên xuyên suốt: Trang chủ -> Gửi câu hỏi từ thanh hỏi nhanh -> Hỏi đáp -> FAQ -> Lịch sử", () => {
+  it("[S6-FC15-FE-001] Luồng UAT Sinh viên xuyên suốt: Trang chủ -> Gửi câu hỏi từ thanh hỏi nhanh -> Hỏi đáp -> FAQ -> Lịch sử", () => {
     cy.qaLoginStudent();
     let createdCid = null;
     cy.intercept("POST", "**/api/app/chat").as("uatChat");
@@ -23,7 +23,7 @@ describe("Sprint 6 - FE: UAT End-to-End Smoke", () => {
     });
   });
 
-  it("[S6-FE-UAT-002] Luồng UAT Quản trị viên: Tổng quan -> Tài liệu -> Nhật ký -> Chuyển đổi xem giao diện sinh viên", () => {
+  it("[S6-FC15-FE-002] Luồng UAT Quản trị viên: Tổng quan -> Tài liệu -> Nhật ký -> Chuyển đổi xem giao diện sinh viên", () => {
     cy.qaLoginAdmin();
     cy.viewport(1366, 768);
     cy.qaVisitHydrated("/quan-tri");

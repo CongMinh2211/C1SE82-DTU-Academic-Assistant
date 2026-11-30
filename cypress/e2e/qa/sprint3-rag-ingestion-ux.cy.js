@@ -1,6 +1,6 @@
 // Sprint 3 - Frontend: Hỏi đáp RAG, Chế độ giọng nói, Nguồn, Nhập tài liệu & Responsive
 describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () => {
-  it("[S3-FE-CHAT-001] Gửi câu hỏi học vụ tiếng Việt trên giao diện và nhận câu trả lời kèm nguồn DTU", () => {
+  it("[S3-FC03-FE-001] Gửi câu hỏi học vụ tiếng Việt trên giao diện và nhận câu trả lời kèm nguồn DTU", () => {
     cy.qaLoginStudent();
     let createdConversationId = null;
     cy.intercept("POST", "**/api/app/chat").as("chatReq");
@@ -19,7 +19,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     });
   });
 
-  it("[S3-FE-CHAT-002] Chặn gửi câu hỏi trống trên giao diện hỏi đáp", () => {
+  it("[S3-FC03-FE-002] Chặn gửi câu hỏi trống trên giao diện hỏi đáp", () => {
     cy.qaLoginStudent();
     cy.visit("/sinh-vien/hoi-dap");
     cy.get("textarea[required]").should("exist").and("have.value", "").then(($el) => {
@@ -27,7 +27,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     });
   });
 
-  it("[S3-FE-VOICE-001] Bật Chế độ giọng nói, đọc câu trả lời, giữ phát khi đổi trang và dừng khi bấm Dừng đọc", () => {
+  it("[S5-FC16-FE-001] Bật Chế độ giọng nói, đọc câu trả lời, giữ phát khi đổi trang và dừng khi bấm Dừng đọc", () => {
     cy.qaLoginStudent();
     // Gửi câu hỏi ở chế độ documentOnly=true để khớp FAQ đã duyệt từ tài liệu DOC-QA-001 (Voice Mode chỉ đọc câu trả lời từ tài liệu đã duyệt)
     cy.request({
@@ -76,14 +76,14 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     });
   });
 
-  it("[S3-FE-SOURCE-001] Mở /sinh-vien/nguon thiếu tham số hiển thị thông báo hướng dẫn an toàn", () => {
+  it("[S3-FC05-FE-001] Mở /sinh-vien/nguon thiếu tham số hiển thị thông báo hướng dẫn an toàn", () => {
     cy.qaLoginStudent();
     cy.visit("/sinh-vien/nguon");
     cy.contains("h1", "Chi tiết nguồn trích dẫn").should("be.visible");
     cy.contains("Mở nguồn từ câu trả lời hoặc FAQ đã xuất bản.").should("be.visible");
   });
 
-  it("[S3-FE-SOURCE-002] Mở chi tiết nguồn tài liệu từ một FAQ đã xuất bản", () => {
+  it("[S3-FC05-FE-002] Mở chi tiết nguồn tài liệu từ một FAQ đã xuất bản", () => {
     cy.qaLoginStudent();
     cy.qaVisitHydrated("/sinh-vien/faq");
     cy.get(".faq-item .faq-question").first().click();
@@ -94,7 +94,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     cy.get(".source-reading-card h2").invoke("text").should("not.be.empty");
   });
 
-  it("[S3-FE-INGEST-001] Quản trị viên mở màn hình Tài liệu, Thêm nguồn (File & URL DTU) và Theo dõi lập chỉ mục", () => {
+  it("[S3-FC07-FE-001] Quản trị viên mở màn hình Tài liệu, Thêm nguồn (File & URL DTU) và Theo dõi lập chỉ mục", () => {
     cy.qaLoginAdmin();
     cy.visit("/quan-tri/tai-lieu");
     cy.contains("h1", "Tài liệu & nguồn học vụ").should("be.visible");
@@ -109,7 +109,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     cy.contains("h1", "Theo dõi xử lý tài liệu").should("be.visible");
   });
 
-  it("[S3-FE-INGEST-002] Từ chối URL không thuộc tên miền chính thức DTU trên form thêm nguồn", () => {
+  it("[S3-FC07-FE-002] Từ chối URL không thuộc tên miền chính thức DTU trên form thêm nguồn", () => {
     cy.qaLoginAdmin();
     cy.intercept("POST", "**/api/app/admin/documents/url").as("addUrl");
     cy.qaVisitHydrated("/quan-tri/tai-lieu/them");
@@ -122,7 +122,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     cy.get('[role="alert"]').should("be.visible");
   });
 
-  it("[S3-FE-INGEST-003] Quản trị viên tải tệp Markdown (.md) mới lên hàng đợi lập chỉ mục thành công", () => {
+  it("[S3-FC07-FE-003] Quản trị viên tải tệp Markdown (.md) mới lên hàng đợi lập chỉ mục thành công", () => {
     cy.qaLoginAdmin();
     cy.intercept("POST", "**/api/app/admin/documents/upload").as("uploadMd");
     cy.qaVisitHydrated("/quan-tri/tai-lieu/them");
@@ -138,7 +138,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     cy.location("pathname", { timeout: 20000 }).should("include", "/quan-tri/");
   });
 
-  it("[S3-FE-UX-001] Kiểm tra giao diện sinh viên Responsive ở các mốc 320px, 768px và 1366px không tràn ngang", () => {
+  it("[S3-FC15-FE-001] Kiểm tra giao diện sinh viên Responsive ở các mốc 320px, 768px và 1366px không tràn ngang", () => {
     cy.qaLoginStudent();
     for (const [w, h] of [
       [320, 568],
@@ -158,7 +158,7 @@ describe("Sprint 3 - FE: RAG Chat, Voice, Source, Ingestion & Responsive", () =>
     }
   });
 
-  it("[S3-FE-UX-002] Kiểm tra hỗ trợ Accessibility: skip-link và vùng nội dung chính #main-content", () => {
+  it("[S3-FC15-FE-002] Kiểm tra hỗ trợ Accessibility: skip-link và vùng nội dung chính #main-content", () => {
     cy.qaLoginStudent();
     cy.viewport(1366, 768);
     cy.visit("/sinh-vien/hoi-dap");

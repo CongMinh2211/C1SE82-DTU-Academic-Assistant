@@ -1,6 +1,6 @@
 // Sprint 2 - Frontend: UI Shell & Figma Alignment - PB33 / C1SE82-9
 describe("Sprint 2 - FE: UI Shell & Figma Alignment (PB33)", () => {
-  it("[S2-FE-UI-001] Trang chủ sinh viên /sinh-vien hiển thị đúng các khu vực thiết kế Figma", () => {
+  it("[S2-FC16-FE-001] Trang chủ sinh viên /sinh-vien hiển thị đúng các khu vực thiết kế Figma", () => {
     cy.qaLoginStudent();
     cy.viewport(1366, 768);
     cy.visit("/sinh-vien");
@@ -10,7 +10,7 @@ describe("Sprint 2 - FE: UI Shell & Figma Alignment (PB33)", () => {
     cy.get("footer.student-contact-footer").should("be.visible").and("contain.text", "Ban Đào tạo");
   });
 
-  it("[S2-FE-UI-002] Thanh điều hướng Sidebar Sinh viên đủ 7 mục và điều hướng chính xác", () => {
+  it("[S2-FC15-FE-001] Thanh điều hướng Sidebar Sinh viên đủ 7 mục và điều hướng chính xác", () => {
     cy.qaLoginStudent();
     cy.viewport(1366, 768);
     cy.visit("/sinh-vien");
@@ -30,7 +30,7 @@ describe("Sprint 2 - FE: UI Shell & Figma Alignment (PB33)", () => {
     cy.location("pathname").should("eq", "/sinh-vien/faq");
   });
 
-  it("[S2-FE-UI-003] Thanh điều hướng Sidebar Quản trị đủ 8 mục và điều hướng chính xác", () => {
+  it("[S2-FC15-FE-002] Thanh điều hướng Sidebar Quản trị đủ 8 mục và điều hướng chính xác", () => {
     cy.qaLoginAdmin();
     cy.viewport(1366, 768);
     cy.visit("/quan-tri");
@@ -51,7 +51,7 @@ describe("Sprint 2 - FE: UI Shell & Figma Alignment (PB33)", () => {
     cy.location("pathname").should("eq", "/quan-tri/tai-lieu");
   });
 
-  it("[S2-FE-UI-004] Hiển thị trang 404 thân thiện khi truy cập đường dẫn không tồn tại", () => {
+  it("[S2-FC15-FE-003] Hiển thị trang 404 thân thiện khi truy cập đường dẫn không tồn tại", () => {
     cy.request({ url: "/trang-khong-ton-tai-qa-s2", failOnStatusCode: false }).then((res) => {
       expect(res.status).to.eq(404);
     });

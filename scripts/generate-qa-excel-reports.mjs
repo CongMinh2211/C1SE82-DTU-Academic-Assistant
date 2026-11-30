@@ -1,5 +1,5 @@
-// Xuất báo cáo kiểm thử Excel chuẩn cho Sprint 0-7 và file đối chiếu Manual vs Automation.
-// Dùng thư viện jszip đã có sẵn trong package.json (không cần cài thêm thư viện ngoài).
+// Xuất bộ file Test Case Excel chuẩn theo Test Plan v1.1 (C1SE82_DTU_Academic_Assistant_Test_Plan_v1.1.docx).
+// Tên file: Sprint_0_Test_Case.xlsx ... Sprint_7_Test_Case.xlsx (mỗi file có sheet 'Test Report') + Manual_Automation_Comparison.xlsx.
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
@@ -10,15 +10,84 @@ const rawResultsPath = path.join(root, "test-reports/cypress-raw-results.json");
 const historyPath = path.join(root, "test-reports/execution-history.json");
 const excelDir = path.join(root, "test-reports/excel");
 
+// Khớp lịch trình Table 10 & Table 2 trong C1SE82_DTU_Academic_Assistant_Test_Plan_v1.1.docx
 const SPRINT_INFO = {
-  "Sprint 0": { file: "Sprint_0_Test_Report.xlsx", title: "Sprint 0 - Project Planning (2026-09-07 -> 2026-09-14)", scope: "Lập kế hoạch dự án (C1SE82-12, PB31 - Tài liệu, không có chức năng phần mềm)" },
-  "Sprint 1": { file: "Sprint_1_Test_Report.xlsx", title: "Sprint 1 - Requirements & Core Auth (2026-09-14 -> 2026-09-18)", scope: "Tài liệu SRS/Architecture + Chức năng Auth đăng ký/đăng nhập/đăng xuất (PB01, C1SE82-16)" },
-  "Sprint 2": { file: "Sprint_2_Test_Report.xlsx", title: "Sprint 2 - UI & Database (2026-09-19 -> 2026-09-25)", scope: "Đồng bộ UI Figma (PB33, C1SE82-9) và kiểm tra CSDL/Health (PB21, C1SE82-8, C1SE82-14)" },
-  "Sprint 3": { file: "Sprint_3_Test_Report.xlsx", title: "Sprint 3 - Integration: RAG, Ingestion & Responsive (2026-10-19 -> 2026-10-24)", scope: "Chat RAG, Citation, Safe Fallback, Chi tiết nguồn, Ingestion & Responsive 320-1366px (PB05-08, PB12-13, PB15-16)" },
-  "Sprint 4": { file: "Sprint_4_Test_Report.xlsx", title: "Sprint 4 - Feature Complete (2026-10-25 -> 2026-11-07)", scope: "OAuth/OTP, Hồ sơ/Cài đặt/Ngôn ngữ, Lịch sử/Chia sẻ, FAQ, Feedback, Admin Dashboard/Analytics/Users/Audit (PB02-04, PB09-11, PB14, PB17-20, PB22, PB35)" },
-  "Sprint 5": { file: "Sprint_5_Test_Report.xlsx", title: "Sprint 5 - Pilot Readiness: RBAC, Security & Privacy (2026-11-08 -> 2026-11-21)", scope: "Phân quyền RBAC Student vs Admin, CSRF, Bảo vệ tài khoản, Cron, Cô lập dữ liệu & Prompt Injection (PB24-27, C1SE82-43..47)" },
-  "Sprint 6": { file: "Sprint_6_Test_Report.xlsx", title: "Sprint 6 - Hardening & UAT Readiness (2026-11-22 -> 2026-11-28)", scope: "UAT luồng Student/Admin, xử lý lỗi 404/405 và rà soát Deployment/Rollback (PB29-30, C1SE82-49..51)" },
-  "Sprint 7": { file: "Sprint_7_Test_Report.xlsx", title: "Sprint 7 - Final Submission (2026-11-29 -> 2026-12-05)", scope: "Hồ sơ nộp đồ án cuối kỳ: Final Report, Technical Report, Slides, Reflection (PB34, C1SE82-21/26/31/35 - Tài liệu)" },
+  "Sprint 0": {
+    file: "Sprint_0_Test_Case.xlsx",
+    title: "Sprint 0 - Project Planning",
+    dates: "07/09/2026 - 14/09/2026",
+    owner: "Scrum Team (Minh Tran Cong, Duyen Pham Hoang Duyen)",
+    scope: "Project Planning & Governance (C1SE82-12, PB31 - Tài liệu, không có chức năng phần mềm)",
+  },
+  "Sprint 1": {
+    file: "Sprint_1_Test_Case.xlsx",
+    title: "Sprint 1 - Requirements and scope",
+    dates: "14/09/2026 - 18/09/2026",
+    owner: "QA + team (Duyen Pham Hoang Duyen)",
+    scope: "FC01: Authentication and session (Đăng ký, đăng nhập, đăng xuất, phiên làm việc, biên mật khẩu 12 ký tự)",
+  },
+  "Sprint 2": {
+    file: "Sprint_2_Test_Case.xlsx",
+    title: "Sprint 2 - UI, database and fixtures",
+    dates: "19/09/2026 - 25/09/2026",
+    owner: "QA + FE/BE (Duyen Pham Hoang Duyen)",
+    scope: "FC15 (UI/Navigation), FC16 (Homepage layout), FC04 & FC09 (CSDL, Healthcheck & Fixtures)",
+  },
+  "Sprint 3": {
+    file: "Sprint_3_Test_Case.xlsx",
+    title: "Sprint 3 - Chat, RAG, citations, ingestion",
+    dates: "19/10/2026 - 24/10/2026",
+    owner: "QA + BE/AI (Duyen Pham Hoang Duyen)",
+    scope: "FC03 (Student chat), FC05 (Answer citation), FC06 (Safe fallback), FC07 (Upload), FC08 (Extraction/TXT), FC09 (Indexing), FC10 (Approval/Publishing), FC15 (Responsive 320-1366px)",
+  },
+  "Sprint 4": {
+    file: "Sprint_4_Test_Case.xlsx",
+    title: "Sprint 4 - Feature and integration checks",
+    dates: "25/10/2026 - 07/11/2026",
+    owner: "QA + team (Duyen Pham Hoang Duyen)",
+    scope: "FC01 (OAuth/OTP/Profile/Change Password), FC11 (FAQ), FC12 (Feedback), FC13 (Conversation History & Share), FC14 (Admin Dashboard/Analytics/Users/Audit), FC15 & FC16 (Settings/Language)",
+  },
+  "Sprint 5": {
+    file: "Sprint_5_Test_Case.xlsx",
+    title: "Sprint 5 - Pilot, current UI and AI quality",
+    dates: "08/11/2026 - 21/11/2026",
+    owner: "QA + FE/BE/AI (Duyen Pham Hoang Duyen)",
+    scope: "FC02 (Role-based authorization & Security), FC06 (Prompt Injection & Safe fallback), FC13 (Privacy/Isolation), FC16 (Speech/Voice input & playback verified in Sprint 5)",
+  },
+  "Sprint 6": {
+    file: "Sprint_6_Test_Case.xlsx",
+    title: "Sprint 6 - Regression, security, UAT, deployment",
+    dates: "22/11/2026 - 28/11/2026",
+    owner: "QA + team (Duyen Pham Hoang Duyen)",
+    scope: "FC15 (Acceptance UAT end-to-end Student/Admin flows, Error handling 404/405 & Cloud Deployment/Rollback checklist)",
+  },
+  "Sprint 7": {
+    file: "Sprint_7_Test_Case.xlsx",
+    title: "Sprint 7 - Final evidence and sign-off",
+    dates: "29/11/2026 - 05/12/2026",
+    owner: "QA + team / Mentor MSc. Trung Dang Ngoc",
+    scope: "Final Report, Technical Report, Slides, Reflection & Mentor Sign-off (C1SE82-21/26/31/35 - Tài liệu)",
+  },
+};
+
+const FC_NAMES = {
+  FC01: "Authentication and session",
+  FC02: "Role-based authorization",
+  FC03: "Student chat",
+  FC04: "RAG retrieval",
+  FC05: "Answer citation",
+  FC06: "Safe fallback",
+  FC07: "Document upload",
+  FC08: "Document extraction and chunking",
+  FC09: "Embedding and indexing job",
+  FC10: "Document approval and publishing",
+  FC11: "FAQ search and management",
+  FC12: "Feedback submission and review",
+  FC13: "Conversation history",
+  FC14: "Admin dashboard and audit",
+  FC15: "Responsive UI and integration",
+  FC16: "Current homepage and speech input",
+  DOC: "Documentation & Project Governance",
 };
 
 function cleanText(val) {
@@ -45,33 +114,21 @@ function colLetter(idx) {
   return s;
 }
 
-// Style indices in styles.xml:
-// 0: default (Calibri 10, wrap)
-// 1: dark blue header (fill #1F4E78, bold white 11, center/middle, thin border, wrap)
-// 2: title banner (fill #16365C, bold white 13, left/middle)
-// 3: normal data cell (Calibri 10, thin border, wrap, top-aligned)
-// 4: bold label cell (fill #EAF1FB, bold #1F4E78, thin border, wrap)
-// 5: Pass status (fill #D9EAD3, bold #1E4620, center, thin border)
-// 6: Fail status (fill #F4CCCC, bold #990000, center, thin border)
-// 7: Blocked status (fill #FFF2CC, bold #7F6000, center, thin border)
-// 8: Not Run status (fill #E8EAED, bold #5F6368, center, thin border)
-// 9: number integer (thin border, right)
-// 10: percentage 0.0% (thin border, right, bold)
-// 11: center data cell (thin border, center, wrap)
-// 12: section subheader (fill #D9E2F3, bold #1F4E78, thin border)
-
 function statusStyle(status) {
   switch (String(status || "").trim()) {
     case "Pass":
     case "Match":
+    case "Đạt (>= 80%)":
       return 5;
     case "Fail":
     case "Mismatch":
+    case "Chưa đạt (< 80%)":
       return 6;
     case "Blocked":
     case "Pending":
       return 7;
     case "Not Run":
+    case "N/A":
       return 8;
     default:
       return 11;
@@ -171,7 +228,7 @@ function estimateRowHeight(cells, colWidths) {
   return Math.min(180, Math.max(20, maxLines * 15 + 6));
 }
 
-function buildWorksheetXml({ rows, colWidths, freezeRow = 1, autoFilterRef = null, merges = [], hasDrawing = false, conditionalFormattingXml = "" }) {
+function buildWorksheetXml({ rows, colWidths, freezeRow = 1, autoFilterRef = null, merges = [], hasDrawing = false }) {
   const colsXml = `<cols>${colWidths
     .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
     .join("")}</cols>`;
@@ -204,7 +261,6 @@ function buildWorksheetXml({ rows, colWidths, freezeRow = 1, autoFilterRef = nul
   <sheetData>${rowsXml}</sheetData>
   ${filterXml}
   ${mergeXml}
-  ${conditionalFormattingXml}
   ${drawingXml}
 </worksheet>`;
 }
@@ -285,10 +341,10 @@ function buildDrawingXml() {
 <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
   <xdr:twoCellAnchor>
     <xdr:from><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>3</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
-    <xdr:to><xdr:col>9</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>18</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
+    <xdr:to><xdr:col>9</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>19</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
     <xdr:graphicFrame macro="">
       <xdr:nvGraphicFramePr>
-        <xdr:cNvPr id="2" name="Test Summary Chart"/>
+        <xdr:cNvPr id="2" name="Test Report Chart"/>
         <xdr:cNvGraphicFramePr/>
       </xdr:nvGraphicFramePr>
       <xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
@@ -364,10 +420,7 @@ async function writeWorkbook(filePath, sheets, chartConfig = null) {
   );
 
   zip.file("xl/styles.xml", buildStylesXml());
-
-  sheets.forEach((sheet, idx) => {
-    zip.file(`xl/worksheets/sheet${idx + 1}.xml`, sheet.xml);
-  });
+  sheets.forEach((sheet, idx) => zip.file(`xl/worksheets/sheet${idx + 1}.xml`, sheet.xml));
 
   if (chartConfig) {
     zip.file(
@@ -414,9 +467,7 @@ const history = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyP
 const executedMap = new Map();
 for (const run of latestRun.runs || []) {
   for (const t of run.tests || []) {
-    if (t.testCaseId) {
-      executedMap.set(t.testCaseId, { ...t, spec: run.spec });
-    }
+    if (t.testCaseId) executedMap.set(t.testCaseId, { ...t, spec: run.spec });
   }
 }
 
@@ -450,7 +501,7 @@ const enriched = catalog.map((item) => {
     return {
       ...item,
       status: "Pass",
-      actualResult: `Thực thi thành công bằng Cypress trong ${(exec.durationMs / 1000).toFixed(2)}s; tất cả assertion đạt kỳ vọng.`,
+      actualResult: `Thực thi thành công bằng Cypress trong ${(exec.durationMs / 1000).toFixed(2)}s; tất cả điều kiện kiểm thử đạt kỳ vọng.`,
       executionDate: executionDateStr,
       evidence: `${exec.spec} (${exec.durationMs}ms) [${latestRun.runId}]`,
       bugId: "",
@@ -459,7 +510,7 @@ const enriched = catalog.map((item) => {
   if (exec.state === "failed") {
     const sprintNum = item.sprint.replace("Sprint ", "");
     bugsBySprint[item.sprint] = (bugsBySprint[item.sprint] || 0) + 1;
-    const bugId = `BUG-S${sprintNum}-${String(bugsBySprint[item.sprint]).padStart(3, "0")}`;
+    const bugId = `BUG-S${sprintNum}-${item.functionId}-${String(bugsBySprint[item.sprint]).padStart(2, "0")}`;
     const errText = (exec.displayError || "Test failed").trim().slice(0, 1200);
     const evidence = exec.screenshots?.length
       ? `${exec.spec} | Screenshot: ${exec.screenshots.join(", ")}`
@@ -483,12 +534,15 @@ const enriched = catalog.map((item) => {
   };
 });
 
+// 19 cột chi tiết chuẩn khớp Test Plan v1.1 (cột Status là cột O - chỉ số 14)
 const TC_HEADERS = [
   "Test Case ID",
+  "Function ID (Test Plan)",
   "Sprint",
   "Module",
   "Jira Issue",
   "Test Type (FE/BE)",
+  "Test Level (Test Plan 3.1)",
   "Test Scenario",
   "Test Description",
   "Preconditions",
@@ -502,17 +556,19 @@ const TC_HEADERS = [
   "Evidence",
   "Bug ID",
 ];
-const TC_WIDTHS = [18, 11, 24, 20, 12, 34, 38, 26, 40, 26, 36, 40, 12, 11, 19, 34, 14];
+const TC_WIDTHS = [18, 12, 11, 26, 20, 12, 22, 34, 38, 26, 40, 26, 36, 40, 12, 11, 19, 34, 18];
 
 function buildTestCaseRows(items) {
-  const rows = [{ cells: TC_HEADERS.map((h) => ({ value: h, style: 1 })), height: 28 }];
+  const rows = [{ cells: TC_HEADERS.map((h) => ({ value: h, style: 1 })), height: 30 }];
   for (const tc of items) {
     rows.push([
       { value: tc.testCaseId, style: 11 },
+      { value: tc.functionId, style: 11 },
       { value: tc.sprint, style: 11 },
       { value: tc.module, style: 3 },
       { value: tc.jiraIssue, style: 3 },
       { value: tc.testType, style: 11 },
+      { value: tc.testLevel || "Functional", style: 3 },
       { value: tc.testScenario, style: 3 },
       { value: tc.testDescription, style: 3 },
       { value: tc.preconditions, style: 3 },
@@ -532,6 +588,7 @@ function buildTestCaseRows(items) {
 
 const BUG_HEADERS = [
   "Bug ID",
+  "Function ID",
   "Sprint",
   "Module",
   "Related Test Case ID",
@@ -545,7 +602,7 @@ const BUG_HEADERS = [
   "Status",
   "Screenshot/Evidence",
 ];
-const BUG_WIDTHS = [14, 11, 24, 18, 34, 38, 40, 34, 40, 12, 12, 12, 36];
+const BUG_WIDTHS = [18, 12, 11, 24, 18, 34, 38, 40, 34, 40, 12, 12, 12, 36];
 
 const HIST_HEADERS = [
   "Run ID",
@@ -577,66 +634,114 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
   const notRunCount = sprintItems.filter((c) => c.status === "Not Run").length;
   const passRate = total ? passCount / total : 0;
   const failRate = total ? failCount / total : 0;
+  const executedCount = passCount + failCount;
+  const thresholdLabel = executedCount === 0 ? "N/A" : passRate >= 0.8 ? "Đạt (>= 80%)" : "Chưa đạt (< 80%)";
 
-  // Sheet 1: Test Summary
-  const summaryRows = [
-    { cells: [{ value: `BÁO CÁO KIỂM THỬ TỰ ĐỘNG — ${info.title}`, style: 2 }, { value: "", style: 2 }, { value: "", style: 2 }], height: 32 },
-    { cells: [{ value: "Dự án: DTU Academic Assistant (C1SE.82) | Công cụ: Cypress + API Request", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }], height: 22 },
+  // Sheet 1: Test Report (khớp Test Plan v1.1 + có công thức tự tính tổng & phân rã theo FC01-FC16)
+  // Lưu ý: Status ở sheet Frontend/Backend Test Cases nằm ở cột O!
+  const reportRows = [
+    { cells: [{ value: `TEST REPORT — ${info.title.toUpperCase()}`, style: 2 }, { value: "", style: 2 }, { value: "", style: 2 }], height: 32 },
+    { cells: [{ value: "Dự án: DTU Academic Assistant (CMU-SE 450 - C1SE.82) | Đối chiếu: C1SE82_DTU_Academic_Assistant_Test_Plan_v1.1.docx", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }], height: 22 },
     { cells: [{ value: "", style: 0 }], height: 10 },
-    { cells: [{ value: "Chỉ số kiểm thử", style: 1 }, { value: "Giá trị", style: 1 }, { value: "Ghi chú", style: 1 }], height: 26 },
+    { cells: [{ value: "Chỉ số Test Report", style: 1 }, { value: "Giá trị", style: 1 }, { value: "Ghi chú / Đối chiếu Test Plan v1.1", style: 1 }], height: 26 },
     [
-      { value: "Tổng số test case", style: 4 },
+      { value: "Tổng số Test Case", style: 4 },
       { formula: "COUNTA('Frontend Test Cases'!A2:A500)+COUNTA('Backend Test Cases'!A2:A500)", value: total, style: 9 },
       { value: `FE: ${feItems.length} | BE: ${beItems.length}`, style: 3 },
     ],
     [
       { value: "Tổng số Pass", style: 5 },
-      { formula: `COUNTIF('Frontend Test Cases'!M2:M500,"Pass")+COUNTIF('Backend Test Cases'!M2:M500,"Pass")`, value: passCount, style: 9 },
-      { value: "Đạt đầy đủ tiêu chí kiểm thử thực tế", style: 3 },
+      { formula: `COUNTIF('Frontend Test Cases'!O2:O500,"Pass")+COUNTIF('Backend Test Cases'!O2:O500,"Pass")`, value: passCount, style: 9 },
+      { value: "Đạt điều kiện Pass mục 3.4 Test Plan", style: 3 },
     ],
     [
       { value: "Tổng số Fail", style: 6 },
-      { formula: `COUNTIF('Frontend Test Cases'!M2:M500,"Fail")+COUNTIF('Backend Test Cases'!M2:M500,"Fail")`, value: failCount, style: 9 },
-      { value: failCount > 0 ? "Xem chi tiết lỗi tại sheet Bug Report" : "Không ghi nhận lỗi Fail", style: 3 },
+      { formula: `COUNTIF('Frontend Test Cases'!O2:O500,"Fail")+COUNTIF('Backend Test Cases'!O2:O500,"Fail")`, value: failCount, style: 9 },
+      { value: failCount > 0 ? "Xem chi tiết lỗi và bằng chứng tại sheet Bug Report" : "Không có lỗi Fail", style: 3 },
     ],
     [
       { value: "Tổng số Blocked", style: 7 },
-      { formula: `COUNTIF('Frontend Test Cases'!M2:M500,"Blocked")+COUNTIF('Backend Test Cases'!M2:M500,"Blocked")`, value: blockedCount, style: 9 },
-      { value: blockedCount > 0 ? "Bị chặn do yếu tố bên ngoài/chính sách bảo vệ CSDL" : "Không có ca Blocked", style: 3 },
+      { formula: `COUNTIF('Frontend Test Cases'!O2:O500,"Blocked")+COUNTIF('Backend Test Cases'!O2:O500,"Blocked")`, value: blockedCount, style: 9 },
+      { value: blockedCount > 0 ? "Bị chặn do dịch vụ ngoài (Google OAuth thật)" : "Không có ca Blocked", style: 3 },
     ],
     [
       { value: "Tổng số Not Run", style: 8 },
-      { formula: `COUNTIF('Frontend Test Cases'!M2:M500,"Not Run")+COUNTIF('Backend Test Cases'!M2:M500,"Not Run")`, value: notRunCount, style: 9 },
+      { formula: `COUNTIF('Frontend Test Cases'!O2:O500,"Not Run")+COUNTIF('Backend Test Cases'!O2:O500,"Not Run")`, value: notRunCount, style: 9 },
       { value: notRunCount > 0 ? "Hạng mục tài liệu/vận hành ngoài phạm vi Cypress" : "Đã thực thi hết ca tự động", style: 3 },
     ],
     [
       { value: "Pass Rate", style: 4 },
       { formula: "IF(B5=0,0,B6/B5)", value: passRate, style: 10 },
-      { value: "Tỷ lệ Pass trên tổng số test case của Sprint", style: 3 },
+      { value: "Tỷ lệ Pass trên tổng số Test Case", style: 3 },
     ],
     [
       { value: "Fail Rate", style: 4 },
       { formula: "IF(B5=0,0,B7/B5)", value: failRate, style: 10 },
-      { value: "Tỷ lệ Fail trên tổng số test case của Sprint", style: 3 },
+      { value: "Tỷ lệ Fail trên tổng số Test Case", style: 3 },
     ],
+    [
+      { value: "Đánh giá ngưỡng nghiệm thu (>= 80%)", style: 4 },
+      {
+        formula: `IF((B6+B7)=0,"N/A",IF(B10>=0.8,"Đạt (>= 80%)","Chưa đạt (< 80%)"))`,
+        value: thresholdLabel,
+        resultType: "str",
+        style: statusStyle(thresholdLabel),
+      },
+      { value: "Ngưỡng Acceptance Thresholds mục 3.1.5 Test Plan", style: 3 },
+    ],
+    [{ value: "Lịch trình Sprint (Table 10)", style: 4 }, { value: info.dates, style: 3 }, { value: info.owner, style: 3 }],
+    [{ value: "Người kiểm thử / Mentor duyệt", style: 4 }, { value: "Duyen Pham Hoang Duyen", style: 3 }, { value: "Mentor: MSc. Trung Dang Ngoc | SM: Minh Tran Cong", style: 3 }],
     [{ value: "Ngày kiểm thử", style: 4 }, { value: executionDateStr, style: 3 }, { value: `Run ID: ${latestRun.runId}`, style: 3 }],
-    [{ value: "Môi trường kiểm thử", style: 4 }, { value: envStr, style: 3 }, { value: "Website local đang chạy trên localhost:3000", style: 3 }],
-    [{ value: "Phạm vi Sprint", style: 4 }, { value: info.scope, style: 3 }, { value: "", style: 3 }],
+    [{ value: "Môi trường kiểm thử", style: 4 }, { value: envStr, style: 3 }, { value: "CSDL tạm cô lập + Mock SMTP (mục 1.2 Test Plan)", style: 3 }],
+    [{ value: "Phạm vi chức năng (Table 2)", style: 4 }, { value: info.scope, style: 3 }, { value: "", style: 3 }],
+    { cells: [{ value: "", style: 0 }], height: 12 },
+    // Bảng tổng hợp chi tiết theo Function ID (FC01-FC16) của Sprint này
+    { cells: [{ value: "PHÂN RÃ KẾT QUẢ THEO FUNCTION ID (TEST PLAN TABLE 2)", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }, { value: "", style: 12 }], height: 24 },
+    {
+      cells: [
+        { value: "Function ID", style: 1 },
+        { value: "Tên chức năng (Test Plan Table 2)", style: 1 },
+        { value: "Tổng TC", style: 1 },
+        { value: "Pass", style: 1 },
+        { value: "Fail", style: 1 },
+        { value: "Blocked", style: 1 },
+        { value: "Not Run", style: 1 },
+      ],
+      height: 26,
+    },
   ];
 
-  // Sheet 2 & 3: FE & BE Test Cases
+  const sprintFcs = [...new Set(sprintItems.map((i) => i.functionId))].sort();
+  for (const fc of sprintFcs) {
+    const fcItems = sprintItems.filter((i) => i.functionId === fc);
+    const fcTotal = fcItems.length;
+    const fcPass = fcItems.filter((i) => i.status === "Pass").length;
+    const fcFail = fcItems.filter((i) => i.status === "Fail").length;
+    const fcBlocked = fcItems.filter((i) => i.status === "Blocked").length;
+    const fcNotRun = fcItems.filter((i) => i.status === "Not Run").length;
+    reportRows.push([
+      { value: fc, style: 11 },
+      { value: FC_NAMES[fc] || fc, style: 3 },
+      { formula: `COUNTIF('Frontend Test Cases'!B2:B500,"${fc}")+COUNTIF('Backend Test Cases'!B2:B500,"${fc}")`, value: fcTotal, style: 9 },
+      { formula: `COUNTIFS('Frontend Test Cases'!B2:B500,"${fc}",'Frontend Test Cases'!O2:O500,"Pass")+COUNTIFS('Backend Test Cases'!B2:B500,"${fc}",'Backend Test Cases'!O2:O500,"Pass")`, value: fcPass, style: fcPass > 0 ? 5 : 9 },
+      { formula: `COUNTIFS('Frontend Test Cases'!B2:B500,"${fc}",'Frontend Test Cases'!O2:O500,"Fail")+COUNTIFS('Backend Test Cases'!B2:B500,"${fc}",'Backend Test Cases'!O2:O500,"Fail")`, value: fcFail, style: fcFail > 0 ? 6 : 9 },
+      { formula: `COUNTIFS('Frontend Test Cases'!B2:B500,"${fc}",'Frontend Test Cases'!O2:O500,"Blocked")+COUNTIFS('Backend Test Cases'!B2:B500,"${fc}",'Backend Test Cases'!O2:O500,"Blocked")`, value: fcBlocked, style: fcBlocked > 0 ? 7 : 9 },
+      { formula: `COUNTIFS('Frontend Test Cases'!B2:B500,"${fc}",'Frontend Test Cases'!O2:O500,"Not Run")+COUNTIFS('Backend Test Cases'!B2:B500,"${fc}",'Backend Test Cases'!O2:O500,"Not Run")`, value: fcNotRun, style: fcNotRun > 0 ? 8 : 9 },
+    ]);
+  }
+
   const feRows = buildTestCaseRows(feItems);
   const beRows = buildTestCaseRows(beItems);
 
-  // Sheet 4: Bug Report
   const bugRows = [{ cells: BUG_HEADERS.map((h) => ({ value: h, style: 1 })), height: 28 }];
   for (const b of bugs) {
     bugRows.push([
       { value: b.bugId, style: 6 },
+      { value: b.functionId, style: 11 },
       { value: b.sprint, style: 11 },
       { value: b.module, style: 3 },
       { value: b.testCaseId, style: 11 },
-      { value: `[${b.module}] ${b.testScenario}`, style: 3 },
+      { value: `[${b.functionId}] ${b.testScenario}`, style: 3 },
       { value: b.testDescription, style: 3 },
       { value: b.testSteps, style: 3 },
       { value: b.expectedResult, style: 3 },
@@ -648,7 +753,6 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
     ]);
   }
 
-  // Sheet 5: Test Execution History (keeps ALL historical runs from execution-history.json)
   const histRows = [{ cells: HIST_HEADERS.map((h) => ({ value: h, style: 1 })), height: 28 }];
   const sprintIds = new Set(sprintItems.map((i) => i.testCaseId));
   for (const hRun of history) {
@@ -656,6 +760,15 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
     for (const r of hRun.runs || []) {
       for (const t of r.tests || []) {
         if (t.testCaseId && sprintIds.has(t.testCaseId)) matched.push({ ...t, spec: r.spec });
+      }
+    }
+    if (matched.length === 0 && history.length > 1 && hRun.runId !== latestRun.runId) {
+      // Giữ lịch sử cũ các lần chạy trước kể cả khi dùng định dạng ID cũ trước khi chuẩn hóa FC
+      const oldPrefix = `S${sprintName.replace("Sprint ", "")}-`;
+      for (const r of hRun.runs || []) {
+        for (const t of r.tests || []) {
+          if (t.testCaseId && t.testCaseId.startsWith(oldPrefix)) matched.push({ ...t, spec: r.spec });
+        }
       }
     }
     const hPass = matched.filter((t) => t.state === "passed").length;
@@ -666,7 +779,7 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
       .join(" | ");
     const note =
       matched.length === 0
-        ? "Không có test case Cypress tự động trong Sprint này (chỉ có hạng mục tài liệu/thủ công)."
+        ? "Không có test case Cypress tự động trong Sprint này (hạng mục tài liệu/thủ công)."
         : errNotes || `Toàn bộ ${matched.length} ca tự động chạy xong. Spec: ${[...new Set(matched.map((m) => m.spec))].join(", ")}`;
     histRows.push([
       { value: hRun.runId || "RUN", style: 11 },
@@ -686,12 +799,12 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
     outFile,
     [
       {
-        name: "Test Summary",
+        name: "Test Report",
         xml: buildWorksheetXml({
-          rows: summaryRows,
-          colWidths: [26, 22, 46, 12, 12, 12, 12, 12, 12, 12],
+          rows: reportRows,
+          colWidths: [28, 34, 48, 12, 12, 12, 12, 12, 12, 12],
           freezeRow: 4,
-          merges: ["A1:C1", "A2:C2"],
+          merges: ["A1:C1", "A2:C2", "A19:G19"],
           hasDrawing: true,
         }),
       },
@@ -701,7 +814,7 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
           rows: feRows,
           colWidths: TC_WIDTHS,
           freezeRow: 1,
-          autoFilterRef: `A1:Q${Math.max(1, feRows.length)}`,
+          autoFilterRef: `A1:S${Math.max(1, feRows.length)}`,
         }),
       },
       {
@@ -710,7 +823,7 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
           rows: beRows,
           colWidths: TC_WIDTHS,
           freezeRow: 1,
-          autoFilterRef: `A1:Q${Math.max(1, beRows.length)}`,
+          autoFilterRef: `A1:S${Math.max(1, beRows.length)}`,
         }),
       },
       {
@@ -719,7 +832,7 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
           rows: bugRows,
           colWidths: BUG_WIDTHS,
           freezeRow: 1,
-          autoFilterRef: `A1:M${Math.max(1, bugRows.length)}`,
+          autoFilterRef: `A1:N${Math.max(1, bugRows.length)}`,
         }),
       },
       {
@@ -733,8 +846,8 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
       },
     ],
     {
-      title: `Kết quả kiểm thử ${sprintName}`,
-      sheetName: "Test Summary",
+      title: `Test Report — ${sprintName}`,
+      sheetName: "Test Report",
       catRange: "$A$6:$A$9",
       valRange: "$B$6:$B$9",
       categories: ["Pass", "Fail", "Blocked", "Not Run"],
@@ -755,9 +868,10 @@ for (const sprintName of Object.keys(SPRINT_INFO)) {
   });
 }
 
-// --- Generate Manual_Automation_Comparison.xlsx ---
+// --- Generate Manual_Automation_Comparison.xlsx (khớp ID FC01-FC16) ---
 const compHeaders = [
   "Sprint",
+  "Function ID",
   "Module",
   "Test Case ID",
   "Expected Result",
@@ -766,18 +880,19 @@ const compHeaders = [
   "Comparison",
   "Notes",
 ];
-const compWidths = [12, 26, 18, 42, 18, 18, 16, 44];
+const compWidths = [12, 12, 26, 18, 42, 18, 18, 16, 44];
 const compRows = [{ cells: compHeaders.map((h) => ({ value: h, style: 1 })), height: 28 }];
 
 enriched.forEach((tc, idx) => {
   const r = idx + 2;
-  const formula = `IF(OR(TRIM(E${r})="",TRIM(F${r})=""),"Pending",IF(UPPER(TRIM(E${r}))=UPPER(TRIM(F${r})),"Match","Mismatch"))`;
+  const formula = `IF(OR(TRIM(F${r})="",TRIM(G${r})=""),"Pending",IF(UPPER(TRIM(F${r}))=UPPER(TRIM(G${r})),"Match","Mismatch"))`;
   compRows.push([
     { value: tc.sprint, style: 11 },
+    { value: tc.functionId, style: 11 },
     { value: tc.module, style: 3 },
     { value: tc.testCaseId, style: 11 },
     { value: tc.expectedResult, style: 3 },
-    { value: "", style: 11 }, // Để trống Manual Result cho người dùng nhập thủ công
+    { value: "", style: 11 }, // Để trống Manual Result cho người dùng tự kiểm thử thủ công và nhập
     { value: tc.status, style: statusStyle(tc.status) },
     { formula, value: "Pending", resultType: "str", style: 7 },
     { value: tc.actualResult, style: 3 },
@@ -785,46 +900,59 @@ enriched.forEach((tc, idx) => {
 });
 
 const compSummaryRows = [
-  { cells: [{ value: "TỔNG HỢP ĐỐI CHIẾU KIỂM THỬ THỦ CÔNG & TỰ ĐỘNG", style: 2 }, { value: "", style: 2 }], height: 30 },
-  { cells: [{ value: "Hướng dẫn: Nhập Pass / Fail / Blocked vào cột 'Manual Result' ở sheet 'Manual vs Automation'; cột 'Comparison' sẽ tự động cập nhật Match / Mismatch / Pending.", style: 12 }, { value: "", style: 12 }], height: 28 },
+  { cells: [{ value: "TỔNG HỢP ĐỐI CHIẾU KIỂM THỬ THỦ CÔNG & TỰ ĐỘNG (TEST PLAN v1.1)", style: 2 }, { value: "", style: 2 }], height: 30 },
+  { cells: [{ value: "Hướng dẫn: Nhập Pass / Fail / Blocked vào cột 'Manual Result' (cột F); cột 'Comparison' (cột H) sẽ tự động cập nhật Match / Mismatch / Pending.", style: 12 }, { value: "", style: 12 }], height: 28 },
   { cells: [{ value: "", style: 0 }], height: 10 },
   { cells: [{ value: "Trạng thái đối chiếu", style: 1 }, { value: "Số lượng", style: 1 }], height: 26 },
-  [{ value: "Tổng số Test Case", style: 4 }, { formula: "COUNTA('Manual vs Automation'!C2:C500)", value: enriched.length, style: 9 }],
-  [{ value: "Match (Khớp kết quả)", style: 5 }, { formula: `COUNTIF('Manual vs Automation'!G2:G500,"Match")`, value: 0, style: 9 }],
-  [{ value: "Mismatch (Lệch kết quả)", style: 6 }, { formula: `COUNTIF('Manual vs Automation'!G2:G500,"Mismatch")`, value: 0, style: 9 }],
-  [{ value: "Pending (Chờ nhập Manual)", style: 7 }, { formula: `COUNTIF('Manual vs Automation'!G2:G500,"Pending")`, value: enriched.length, style: 9 }],
+  [{ value: "Tổng số Test Case", style: 4 }, { formula: "COUNTA('Manual vs Automation'!D2:D500)", value: enriched.length, style: 9 }],
+  [{ value: "Match (Khớp kết quả)", style: 5 }, { formula: `COUNTIF('Manual vs Automation'!H2:H500,"Match")`, value: 0, style: 9 }],
+  [{ value: "Mismatch (Lệch kết quả)", style: 6 }, { formula: `COUNTIF('Manual vs Automation'!H2:H500,"Mismatch")`, value: 0, style: 9 }],
+  [{ value: "Pending (Chờ nhập Manual)", style: 7 }, { formula: `COUNTIF('Manual vs Automation'!H2:H500,"Pending")`, value: enriched.length, style: 9 }],
 ];
 
 const compFile = path.join(excelDir, "Manual_Automation_Comparison.xlsx");
-await writeWorkbook(
-  compFile,
-  [
-    {
-      name: "Manual vs Automation",
-      xml: buildWorksheetXml({
-        rows: compRows,
-        colWidths: compWidths,
-        freezeRow: 1,
-        autoFilterRef: `A1:H${compRows.length}`,
-      }),
-    },
-    {
-      name: "Comparison Summary",
-      xml: buildWorksheetXml({
-        rows: compSummaryRows,
-        colWidths: [34, 18],
-        freezeRow: 4,
-        merges: ["A1:B1", "A2:B2"],
-      }),
-    },
-  ]
-);
+await writeWorkbook(compFile, [
+  {
+    name: "Manual vs Automation",
+    xml: buildWorksheetXml({
+      rows: compRows,
+      colWidths: compWidths,
+      freezeRow: 1,
+      autoFilterRef: `A1:I${compRows.length}`,
+    }),
+  },
+  {
+    name: "Comparison Summary",
+    xml: buildWorksheetXml({
+      rows: compSummaryRows,
+      colWidths: [34, 18],
+      freezeRow: 4,
+      merges: ["A1:B1", "A2:B2"],
+    }),
+  },
+]);
 
-console.log(JSON.stringify({
-  runId: latestRun.runId,
-  executionDate: executionDateStr,
-  environment: envStr,
-  sprints: reportSummary,
-  comparisonFile: path.relative(root, compFile).replace(/\\/g, "/"),
-  bugs: enriched.filter((c) => c.status === "Fail").map((b) => ({ bugId: b.bugId, testCaseId: b.testCaseId, sprint: b.sprint, module: b.module, actualResult: b.actualResult, evidence: b.evidence })),
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      runId: latestRun.runId,
+      executionDate: executionDateStr,
+      environment: envStr,
+      sprints: reportSummary,
+      comparisonFile: path.relative(root, compFile).replace(/\\/g, "/"),
+      bugs: enriched
+        .filter((c) => c.status === "Fail")
+        .map((b) => ({
+          bugId: b.bugId,
+          functionId: b.functionId,
+          testCaseId: b.testCaseId,
+          sprint: b.sprint,
+          module: b.module,
+          actualResult: b.actualResult,
+          evidence: b.evidence,
+        })),
+    },
+    null,
+    2
+  )
+);

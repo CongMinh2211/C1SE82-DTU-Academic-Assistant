@@ -12,7 +12,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     }
   });
 
-  it("[S4-BE-AUTH-001] GET /api/public/auth-config trả trạng thái bật Google/OTP và không lộ secret", () => {
+  it("[S4-FC01-BE-001] GET /api/public/auth-config trả trạng thái bật Google/OTP và không lộ secret", () => {
     cy.request("/api/public/auth-config").then((res) => {
       expect(res.status).to.eq(200);
       expect(res.body).to.have.all.keys("googleEnabled", "otpEnabled");
@@ -21,7 +21,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-OTP-001] POST /api/auth/email-otp/send-verification-otp bị khóa 404 theo PB03", () => {
+  it("[S4-FC01-BE-002] POST /api/auth/email-otp/send-verification-otp bị khóa 404 theo PB03", () => {
     cy.request({
       method: "POST",
       url: "/api/auth/email-otp/send-verification-otp",
@@ -33,7 +33,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-OTP-002] POST /api/auth/email-otp/check-verification-otp từ chối mã OTP không hợp lệ", () => {
+  it("[S4-FC01-BE-003] POST /api/auth/email-otp/check-verification-otp từ chối mã OTP không hợp lệ", () => {
     cy.request({
       method: "POST",
       url: "/api/auth/email-otp/check-verification-otp",
@@ -45,7 +45,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-OTP-003] Khôi phục mật khẩu bằng Email OTP trọn 3 bước (Mock SMTP): Nhận mã 6 số -> Xác minh -> Đổi mật khẩu -> Chặn dùng lại mã", () => {
+  it("[S4-FC01-BE-004] Khôi phục mật khẩu bằng Email OTP trọn 3 bước (Mock SMTP): Nhận mã 6 số -> Xác minh -> Đổi mật khẩu -> Chặn dùng lại mã", () => {
     const email = "reg-api@qa.test";
     const newPassword = "QaOtpResetPass2026!";
 
@@ -96,7 +96,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-PROFILE-001] POST /api/app/me cập nhật hồ sơ sinh viên thành công và khôi phục lại giá trị ban đầu", () => {
+  it("[S4-FC01-BE-005] POST /api/app/me cập nhật hồ sơ sinh viên thành công và khôi phục lại giá trị ban đầu", () => {
     cy.qaLoginStudent();
     cy.request("/api/app/me").then((initial) => {
       expect(initial.status).to.eq(200);
@@ -128,7 +128,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-PROFILE-002] POST /api/app/me từ chối họ tên 1 ký tự (< 2) hoặc khóa vượt quá 5 ký tự", () => {
+  it("[S4-FC01-BE-006] POST /api/app/me từ chối họ tên 1 ký tự (< 2) hoặc khóa vượt quá 5 ký tự", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -147,7 +147,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     }).its("status").should("eq", 400);
   });
 
-  it("[S4-BE-SETTINGS-001] GET/PATCH /api/app/language-preferences & notification-preferences hoạt động đúng và từ chối ngôn ngữ ngoài danh sách", () => {
+  it("[S4-FC16-BE-001] GET/PATCH /api/app/language-preferences & notification-preferences hoạt động đúng và từ chối ngôn ngữ ngoài danh sách", () => {
     cy.qaLoginStudent();
     cy.request("/api/app/language-preferences").then((orig) => {
       expect(orig.status).to.eq(200);
@@ -181,7 +181,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     cy.request("/api/app/notification-preferences").its("status").should("eq", 200);
   });
 
-  it("[S4-BE-HISTORY-001] Vòng đời đầy đủ hội thoại: Tạo -> Đổi tên -> Chia sẻ -> Đọc public -> Tắt chia sẻ -> Thùng rác -> Khôi phục -> Xóa vĩnh viễn", () => {
+  it("[S4-FC13-BE-001] Vòng đời đầy đủ hội thoại: Tạo -> Đổi tên -> Chia sẻ -> Đọc public -> Tắt chia sẻ -> Thùng rác -> Khôi phục -> Xóa vĩnh viễn", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -252,7 +252,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-HISTORY-002] Sinh viên chuyển toàn bộ hội thoại vào thùng rác qua DELETE /api/app/conversations/all", () => {
+  it("[S4-FC13-BE-002] Sinh viên chuyển toàn bộ hội thoại vào thùng rác qua DELETE /api/app/conversations/all", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -273,7 +273,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-FAQ-001] Chặn xuất bản FAQ không có nguồn active; bản nháp không lộ ra API sinh viên; dọn sạch bản nháp", () => {
+  it("[S4-FC11-BE-001] Chặn xuất bản FAQ không có nguồn active; bản nháp không lộ ra API sinh viên; dọn sạch bản nháp", () => {
     cy.qaLoginAdmin();
     cy.request({
       method: "POST",
@@ -317,7 +317,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-FEEDBACK-001] POST /api/app/feedback từ chối rating ngoài biên (0, 6), nội dung < 5 ký tự và messageId không tồn tại", () => {
+  it("[S4-FC12-BE-001] POST /api/app/feedback từ chối rating ngoài biên (0, 6), nội dung < 5 ký tự và messageId không tồn tại", () => {
     cy.qaLoginStudent();
     cy.request("/api/app/feedback").its("status").should("eq", 200);
 
@@ -348,7 +348,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     }
   });
 
-  it("[S4-BE-FEEDBACK-002] Gửi góp ý mới qua API và đọc lại đúng bản ghi vừa tạo", () => {
+  it("[S4-FC12-BE-002] Gửi góp ý mới qua API và đọc lại đúng bản ghi vừa tạo", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -372,7 +372,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-ADMIN-FEEDBACK-001] API quản trị xử lý góp ý chặn nội dung quá ngắn (< 5 ký tự) và duyệt thành công sang trạng thái resolved", () => {
+  it("[S4-FC12-BE-003] API quản trị xử lý góp ý chặn nội dung quá ngắn (< 5 ký tự) và duyệt thành công sang trạng thái resolved", () => {
     cy.qaLoginStudent();
     cy.request({
       method: "POST",
@@ -412,7 +412,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-ADMIN-001] GET /api/app/admin/analytics hỗ trợ days=7/30/90 và từ chối giá trị ngoài biên days=15", () => {
+  it("[S4-FC14-BE-001] GET /api/app/admin/analytics hỗ trợ days=7/30/90 và từ chối giá trị ngoài biên days=15", () => {
     cy.qaLoginAdmin();
     for (const days of [7, 30, 90]) {
       cy.request(`/api/app/admin/analytics?days=${days}`).its("status").should("eq", 200);
@@ -423,7 +423,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     }).its("status").should("eq", 400);
   });
 
-  it("[S4-BE-ADMIN-002] GET /api/app/admin/users và /api/app/admin/audit trả dữ liệu phân trang và không lộ secret/password", () => {
+  it("[S4-FC14-BE-002] GET /api/app/admin/users và /api/app/admin/audit trả dữ liệu phân trang và không lộ secret/password", () => {
     cy.qaLoginAdmin();
     cy.request("/api/app/admin/users?page=1").then((res) => {
       expect(res.status).to.eq(200);
@@ -441,7 +441,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-ADMIN-USERS-001] Trọn vòng đời quản lý tài khoản qua API: Cập nhật tên -> Chặn xóa khi chưa khóa (409) -> Khóa -> Mở khóa -> Khóa lại -> Xóa vĩnh viễn", () => {
+  it("[S4-FC14-BE-003] Trọn vòng đời quản lý tài khoản qua API: Cập nhật tên -> Chặn xóa khi chưa khóa (409) -> Khóa -> Mở khóa -> Khóa lại -> Xóa vĩnh viễn", () => {
     cy.qaLoginAdmin();
     cy.request("/api/app/admin/users?page=1&q=reg-api@qa.test").then((res) => {
       expect(res.status).to.eq(200);
@@ -496,7 +496,7 @@ describe("Sprint 4 - BE: Feature Complete APIs", () => {
     });
   });
 
-  it("[S4-BE-ADMIN-AUDIT-001] Quản trị viên xem chi tiết câu trả lời sinh viên qua API Audit và hệ thống tự ghi nhật ký truy cập", () => {
+  it("[S4-FC14-BE-004] Quản trị viên xem chi tiết câu trả lời sinh viên qua API Audit và hệ thống tự ghi nhật ký truy cập", () => {
     // 1. Sinh viên đặt 1 câu hỏi để có bản ghi trace đang hoạt động
     cy.qaLoginStudent();
     cy.request({
