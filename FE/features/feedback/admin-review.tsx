@@ -12,11 +12,29 @@ export function FeedbackReview() {
   // Lấy phản hồi, lọc theo trạng thái và chọn mục đầu tiên nếu chưa chọn cụ thể.
   const r = useResource<FeedbackRecord[]>("admin/feedback"),
     { notify, showModal } = useApp();
-  const [status, setStatus] = useState("pending"),
+  const [status, setStatus] = useState<"pending" | "resolved">("pending"),
     [selected, setSelected] = useState(""),
+    [page, setPage] = useState(1),
     [busy, setBusy] = useState(false);
   const filtered = r.data?.filter((f) => f.status === status) || [];
-  const current = filtered.find((f) => f.id === selected) || filtered[0];
+  const pageSize = 10,
+    totalPages = Math.max(1, Math.ceil(filtered.length / pageSize)),
+    currentPage = Math.min(page, totalPages),
+    visible = filtered.slice(
+      (currentPage - 1) * pageSize,
+      currentPage * pageSize,
+    );
+  // Chi tiết luôn thuộc trang đang hiển thị, kể cả khi danh sách vừa được tải lại.
+  const current = visible.find((f) => f.id === selected) || visible[0];
+  function changeStatus(next: "pending" | "resolved") {
+    setStatus(next);
+    setSelected("");
+    setPage(1);
+  }
+  function changePage(next: number) {
+    setSelected("");
+    setPage(next);
+  }
   // Dữ liệu nguồn được lưu dạng JSON; dữ liệu không đọc được trả về danh sách rỗng.
   const citations: Citation[] = (() => {
     try {
@@ -54,14 +72,14 @@ export function FeedbackReview() {
       <div className="tabs">
         <button
           aria-pressed={status === "pending"}
-          onClick={() => setStatus("pending")}
+          onClick={() => changeStatus("pending")}
         >
           Chờ xử lý ({r.data?.filter((f) => f.status === "pending").length || 0}
           )
         </button>
         <button
           aria-pressed={status === "resolved"}
-          onClick={() => setStatus("resolved")}
+          onClick={() => changeStatus("resolved")}
         >
           Đã xử lý ({r.data?.filter((f) => f.status === "resolved").length || 0}
           )
@@ -71,7 +89,7 @@ export function FeedbackReview() {
       <div className="equal-columns">
         <Card>
           <h2>Danh sách phản hồi</h2>
-          {filtered.map((f) => (
+          {visible.map((f) => (
             <button
               className={`record ${current?.id === f.id ? "selected-record" : ""}`}
               key={f.id}
@@ -88,6 +106,36 @@ export function FeedbackReview() {
           ))}
           {filtered.length === 0 && (
             <EmptyState>Không có phản hồi trong trạng thái này.</EmptyState>
+          )}
+          {filtered.length > 0 && (
+            <div className="admin-pagination">
+              <small role="status">
+                {(currentPage - 1) * pageSize + 1}–
+                {Math.min(currentPage * pageSize, filtered.length)} /{" "}
+                {filtered.length} kết quả
+              </small>
+              <div className="row">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={currentPage <= 1}
+                  onClick={() => changePage(currentPage - 1)}
+                >
+                  Trước
+                </Button>
+                <span>
+                  Trang {currentPage}/{totalPages}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => changePage(currentPage + 1)}
+                >
+                  Sau
+                </Button>
+              </div>
+            </div>
           )}
         </Card>
         <Card>
