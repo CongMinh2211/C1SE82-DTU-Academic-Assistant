@@ -1,9 +1,13 @@
 // Mục đích file: Đưa ra gợi ý hỏi tiếp theo câu trả lời và chủ đề vừa trao đổi.
+import { useApp } from "@/components/app-provider";
+import { studentCopy } from "@/lib/student-copy";
 import type { ChatController } from "@/features/chat/hooks/use-chat-controller";
 export function ChatFollowUps({
   send,
   question,
 }: Pick<ChatController, "send"> & { question?: string }) {
+  const { language } = useApp();
+  const translated = studentCopy[language];
   // Bỏ dấu để nhận diện chủ đề dù sinh viên gõ tiếng Việt không dấu.
   const topic = (question || "")
     .normalize("NFD")
@@ -12,15 +16,15 @@ export function ChatFollowUps({
     .toLowerCase();
   const suggestions = [
     [
-      "Giải thích rõ hơn",
+      translated.explain,
       "Giải thích rõ hơn câu trả lời vừa rồi và giữ đúng nguồn nếu có.",
     ],
     [
-      "Tôi chưa hiểu",
+      translated.confused,
       "Tôi chưa hiểu câu trả lời vừa rồi, hãy giải thích dễ hiểu hơn.",
     ],
     [
-      "Cho ví dụ cụ thể",
+      translated.example,
       "Cho ví dụ minh họa dễ hiểu cho câu trả lời vừa rồi; ghi rõ đó là ví dụ và không bịa quy định.",
     ],
   ];

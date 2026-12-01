@@ -1,23 +1,30 @@
 // Mục đích file: Nhận câu hỏi, xử lý nhập liệu và gửi yêu cầu từ khung chat.
+import { useApp } from "@/components/app-provider";
+import { studentCopy } from "@/lib/student-copy";
 import { Button } from "@/components/ui";
+import Image from "next/image";
+import { VoiceInput } from "@/components/voice-input";
 
 import type { ChatController } from "@/features/chat/hooks/use-chat-controller";
 export function ChatComposer({
   input,
   textarea,
   setInput,
-  draftKey,
   send,
   busy,
   web,
   onWebChange,
+  voiceMode = false,
 }: Pick<
   ChatController,
-  "input" | "textarea" | "setInput" | "draftKey" | "send" | "busy"
-> & { web: boolean; onWebChange: (value: boolean) => void }) {
+  "input" | "textarea" | "setInput" | "send" | "busy"
+> & { web: boolean; onWebChange: (value: boolean) => void; voiceMode?: boolean }) {
+  const { language } = useApp();
+  const copy = studentCopy[language];
   // Giao diện nhận nội dung; controller chịu trách nhiệm gọi API và quản lý trạng thái.
   return (
     <div className="composer-area">
+      <div className="question-prompt"><Image src="/figma/dtu-logo.png" alt="" width={25} height={25} /><span>{copy.prompt}</span><span className="pointing-hand" aria-hidden="true">👇</span></div>
       <form
         className="chat-composer"
         onSubmit={(e) => {
@@ -30,13 +37,7 @@ export function ChatComposer({
           ref={textarea}
           value={input}
           rows={1}
-          onChange={(e) => {
-            // Đồng bộ ô nhập và lưu bản nháp riêng cho hội thoại đang mở.
-            setInput(e.target.value);
-            try {
-              sessionStorage.setItem(draftKey, e.target.value);
-            } catch {}
-          }}
+          onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             // Enter gửi, Shift+Enter xuống dòng; không gửi khi bộ gõ đang ghép chữ.
             if (
@@ -48,24 +49,26 @@ export function ChatComposer({
               void send(input);
             }
           }}
-          aria-label="Câu hỏi tiếp theo"
-          placeholder="Bạn muốn hỏi điều gì?"
+          aria-label={copy.nextQuestion}
+          placeholder={busy ? copy.waiting : copy.placeholder}
           maxLength={2500}
           disabled={busy}
           required
         />
+        {!voiceMode && <VoiceInput value={input} disabled={busy} onChange={setInput} />}
         <Button
           type="submit"
-          aria-label="Gửi câu hỏi"
+          aria-label={copy.send}
           // Không cho gửi câu hỏi trống hoặc gửi thêm khi yêu cầu đang chạy.
           disabled={busy || !input.trim()}
         >
-          <span>Gửi</span>
-          <span aria-hidden="true">↑</span>
+          <span>{busy ? copy.sending : copy.send}</span>
+          {!busy && <span aria-hidden="true">↑</span>}
         </Button>
       </form>
       <div className="composer-meta">
-        <label className="web-toggle">
+        {busy && <span role="status" className="composer-wait-status">{copy.waitDesc}</span>}
+        {voiceMode ? <small>Chỉ dùng tài liệu đã duyệt</small> : <label className="web-toggle">
           <input
             type="checkbox"
             checked={web}
@@ -73,8 +76,8 @@ export function ChatComposer({
             onChange={(e) => onWebChange(e.target.checked)}
             disabled={busy}
           />{" "}
-          Tìm trên toàn web
-        </label>
+          {copy.web}
+        </label>}
         <small className="input-counter" aria-live="off">
           {input.length > 2000 ? `${input.length}/2500` : ""}
         </small>

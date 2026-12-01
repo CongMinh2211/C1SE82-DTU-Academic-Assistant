@@ -5,15 +5,18 @@ import { ChatWelcome } from "@/features/chat/components/welcome";
 import { ChatMessages } from "@/features/chat/components/messages";
 import { ChatFollowUps } from "@/features/chat/components/follow-ups";
 import { ChatComposer } from "@/features/chat/components/composer";
+import { VoiceMode } from "@/features/chat/components/voice-mode";
 import { useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { routes } from "@/lib/routes";
 import { api } from "@/lib/api-client";
 import { useApp } from "@/components/app-provider";
+import { studentCopy } from "@/lib/student-copy";
 import { ConfirmAdminAction } from "@/components/admin-controls";
 
 import { ResourceState } from "@/components/live-shared";
-import { Button, Card, Heading, IconTile } from "@/components/ui";
+import { Button, Card, Heading } from "@/components/ui";
 
 import { Sources } from "@/features/chat/components/sources";
 
@@ -21,11 +24,17 @@ export function ChatPage() {
   // Tạo vùng chat theo hội thoại hoặc câu hỏi được chuyển từ trang khác.
   const params = useSearchParams();
   const [web, setWeb] = useState(true);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [voiceRequestId, setVoiceRequestId] = useState<string | null>(null);
   return (
     <ChatView
       key={`${params.get("c") || "new"}:${params.get("q") || ""}`}
       web={web}
       onWebChange={setWeb}
+      voiceMode={voiceMode}
+      onVoiceModeChange={setVoiceMode}
+      voiceRequestId={voiceRequestId}
+      onVoiceRequest={setVoiceRequestId}
     />
   );
 }
@@ -33,11 +42,15 @@ export function ChatPage() {
 function ChatView({
   web,
   onWebChange,
+  voiceMode, onVoiceModeChange, voiceRequestId, onVoiceRequest,
 }: {
   web: boolean;
   onWebChange: (value: boolean) => void;
+  voiceMode: boolean; onVoiceModeChange: (value: boolean) => void;
+  voiceRequestId: string | null; onVoiceRequest: (id: string | null) => void;
 }) {
-  const { notify, showModal } = useApp();
+  const { notify, showModal, language } = useApp();
+  const copy = studentCopy[language];
   const {
     cid,
     resource,
@@ -63,18 +76,22 @@ function ChatView({
     exportChat,
     setSourceMessageId,
     setSourceReveal,
-  } = useChatController(web);
+  } = useChatController(web, voiceMode, onVoiceRequest);
+  function editDraft(value: string) {
+    setInput(value);
+    try { sessionStorage.setItem(draftKey, value); } catch {}
+  }
   return (
     <>
       <Heading
-        title="Hỏi điều bạn cần"
-        description="Trợ lý cùng bạn tìm hiểu việc học và cuộc sống tại DTU."
+        title={copy.chatTitle}
+        description={copy.chatDesc}
         action={
           <div className="heading-actions">
             {conversation && (
               <>
                 <Button variant="outline" onClick={exportChat} disabled={busy}>
-                  Xuất TXT
+                  {copy.export}
                 </Button>
                 <Button
                   variant="outline"
@@ -119,7 +136,7 @@ function ChatView({
                     );
                   }}
                 >
-                  Chia sẻ
+                  {copy.share}
                 </Button>
                 <Button
                   variant="outline"
@@ -144,7 +161,7 @@ function ChatView({
                     );
                   }}
                 >
-                  Tắt chia sẻ
+                  {copy.stopShare}
                 </Button>
               </>
             )}
@@ -163,7 +180,7 @@ function ChatView({
                 router.push(routes.chat);
               }}
             >
-              <span aria-hidden="true">＋</span> Hội thoại mới
+              <span aria-hidden="true">＋</span> {copy.newChat}
             </Button>
           </div>
         }
@@ -171,10 +188,10 @@ function ChatView({
       <div className="chat-layout">
         <Card className="conversation-panel">
           <div className="assistant-identity">
-            <IconTile name="chat" />
+            <Image className="chat-assistant-avatar" src="/figma/dtu-assistant-mascot-chest.png" alt="" width={52} height={52} />
             <div>
-              <strong>Trợ lý học vụ DTU</strong>
-              <small>Tài liệu học vụ & thông tin về DTU</small>
+              <strong>{copy.assistant}</strong>
+              <small>{copy.assistantDesc}</small>
             </div>
             <span className="assistant-dot" aria-hidden="true" />
           </div>
@@ -186,6 +203,7 @@ function ChatView({
           {!conversation && !busy && !cid && <ChatWelcome send={send} />}
           <ChatMessages
             conversation={conversation}
+            documentOnly={voiceMode}
             lastAnswer={lastAnswer}
             lastQuestion={lastQuestion}
             busy={busy}
@@ -207,15 +225,16 @@ function ChatView({
               {error}
             </p>
           )}
+          <VoiceMode answer={lastAnswer} language={language} enabled={voiceMode} onEnabledChange={onVoiceModeChange} requestId={voiceRequestId} onHandled={() => onVoiceRequest(null)} busy={busy} draft={input} onDraftChange={editDraft} />
           <ChatComposer
             input={input}
             textarea={textarea}
-            setInput={setInput}
-            draftKey={draftKey}
+            setInput={editDraft}
             send={send}
             busy={busy}
             web={web}
             onWebChange={onWebChange}
+            voiceMode={voiceMode}
           />
         </Card>
         <Sources

@@ -1,6 +1,8 @@
 // Mục đích file: Hiển thị danh sách nguồn gắn với câu trả lời để người dùng đối chiếu.
 "use client";
 import Link from "next/link";
+import { useApp } from "@/components/app-provider";
+import { studentCopy } from "@/lib/student-copy";
 import { useEffect, useRef, useState } from "react";
 import { routes } from "@/lib/routes";
 import { dateText } from "@/lib/api-client";
@@ -31,6 +33,8 @@ export function Sources({
   reveal: number;
   question?: string;
 }) {
+  const { language } = useApp();
+  const copy = studentCopy[language];
   const [open, setOpen] = useState(true);
   const panel = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -63,7 +67,7 @@ export function Sources({
       <summary>
         <span>
           <Icon name="file" size={20} />
-          <strong>Nguồn tham khảo</strong>
+          <strong>{copy.sources}</strong>
         </span>
         <Badge tone="blue">{answer?.citations.length || 0}</Badge>
         <span className="source-chevron" aria-hidden="true">
@@ -73,7 +77,7 @@ export function Sources({
       <div className="sources-body">
         {!!answer?.citations.length && question && (
           <p className="source-question" title={question}>
-            <small>Nguồn cho câu hỏi</small>
+            <small>{copy.sourceFor}</small>
             {question}
           </p>
         )}
@@ -95,23 +99,23 @@ export function Sources({
             <small>
               {c.documentId === "web"
                 ? c.url && new URL(c.url).hostname.replace(/^www\./, "")
-                : `Trang ${c.page}${c.pageEnd > c.page ? `–${c.pageEnd}` : ""}`}
+                : `${copy.page} ${c.page}${c.pageEnd > c.page ? `–${c.pageEnd}` : ""}`}
               {c.retrievedAt ? ` · ${dateText(c.retrievedAt)}` : ""}
             </small>
             <span>
-              Xem đoạn nguồn <span aria-hidden="true">↗</span>
+              {copy.sourceLink} <span aria-hidden="true">↗</span>
             </span>
           </Link>
         ))}
         {!answer?.citations.length && (
           <div className="sources-empty">
             <IconTile name="file" tone="muted" size={40} />
-            <p>Nguồn sẽ xuất hiện ở đây khi bạn tra cứu thông tin.</p>
+            <p>{copy.emptySources}</p>
           </div>
         )}
         {!!answer?.citations.length && (
           <p className="source-note">
-            Đối chiếu thời điểm và phạm vi áp dụng trong từng nguồn.
+            {copy.scope}
           </p>
         )}
       </div>
