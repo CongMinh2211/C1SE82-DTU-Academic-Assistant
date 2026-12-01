@@ -85,11 +85,15 @@ export function useResource<T>(path: string | null, interval = 0) {
     setData,
   };
 }
-export const dateText = (date: string) =>
-  new Intl.DateTimeFormat("vi-VN", {
+export const dateText = (date: string) => {
+  // Dữ liệu cũ hoặc nguồn bên ngoài có thể thiếu ngày; không để lỗi ngày làm hỏng trang.
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "Chưa ghi nhận";
+  return new Intl.DateTimeFormat("vi-VN", {
     dateStyle: "short",
     timeStyle: "short",
-  }).format(new Date(date));
+  }).format(parsed);
+};
 export const statusLabels: Record<string, string> = {
   published: "Đã xuất bản",
   ready: "Cần rà soát",
@@ -100,7 +104,7 @@ export const statusLabels: Record<string, string> = {
   superseded: "Đã thay thế",
   answered: "Có nguồn",
   conversation: "Trợ lý DTU",
-  insufficient: "Chưa đủ nguồn",
+  insufficient: "Cần xác minh thêm",
   clarification: "Cần làm rõ",
   error: "Chưa xử lý được",
   processing: "Đang trả lời",

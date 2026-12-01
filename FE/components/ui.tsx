@@ -33,6 +33,11 @@ export function Icon({
 }) {
   const choices = assets.icons.filter((icon) => icon.name === `Icon / ${name}`);
   const color = colors[tone];
+  if (name === "settings") return (
+    <span className="icon-wrap" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={`rgb(${color.join(",")})`} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-1.6-2.8-1.9.7a8 8 0 0 0-2.6-1.5L14.6 3h-3.2l-.3 2.7a8 8 0 0 0-2.6 1.5l-1.9-.7L5 9.3l1.6 1.2a7.7 7.7 0 0 0 0 3L5 14.7l1.6 2.8 1.9-.7a8 8 0 0 0 2.6 1.5l.3 2.7h3.2l.3-2.7a8 8 0 0 0 2.6-1.5l1.9.7 1.6-2.8-1.6-1.2Z"/></svg>
+    </span>
+  );
   const distance = (icon: (typeof assets.icons)[number]) =>
     icon.color.reduce((sum, value, i) => sum + (value - color[i]) ** 2, 0) +
     Math.abs(icon.width - size) * 10000;
@@ -272,11 +277,13 @@ export function EmptyState({
 }
 export function Pagination({
   label,
+  language = "vi",
   page,
   onPage,
   canNext = false,
 }: {
   label: string;
+  language?: "vi" | "en" | "hi";
   page: number;
   onPage: (page: number) => void;
   canNext?: boolean;
@@ -290,14 +297,14 @@ export function Pagination({
           disabled={page === 1}
           onClick={() => onPage(page - 1)}
         >
-          Trước
+          {language === "en" ? "Previous" : language === "hi" ? "पिछला" : "Trước"}
         </Button>
         <Button
           variant="outline"
           disabled={!canNext}
           onClick={() => onPage(page + 1)}
         >
-          Sau
+          {language === "en" ? "Next" : language === "hi" ? "अगला" : "Sau"}
         </Button>
       </div>
     </div>

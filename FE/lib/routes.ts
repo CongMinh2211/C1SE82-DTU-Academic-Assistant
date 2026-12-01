@@ -176,7 +176,7 @@ export const studentNavigation = [
   { screen: "history", label: "Lịch sử hỏi đáp", icon: "clock" },
   { screen: "feedback", label: "Gửi góp ý", icon: "heart" },
   { screen: "profile", label: "Tài khoản", icon: "user" },
-  { screen: "settings", label: "Cài đặt", icon: "user" },
+  { screen: "settings", label: "Cài đặt", icon: "settings" },
 ] as const;
 
 export const adminNavigation = [
