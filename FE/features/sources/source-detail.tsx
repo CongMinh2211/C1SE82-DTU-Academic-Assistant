@@ -16,7 +16,7 @@ export function SourceDetail() {
   // Chỉ tải khi có đủ mã FAQ hoặc cặp mã tin nhắn và trích dẫn.
   const resource = useResource<{
     citation: Citation;
-    pages: { page: number; text: string }[];
+    pages: { page: number; text: string; ocr?: boolean }[];
     web?: boolean;
     mime?: string;
     conversationId?: string;
@@ -28,7 +28,7 @@ export function SourceDetail() {
         : null,
   );
   const c = resource.data?.citation;
-  const wordSource = resource.data?.mime?.includes("wordprocessingml");
+  const wordSource = resource.data?.mime?.includes("wordprocessingml") || resource.data?.mime === "text/markdown" || resource.data?.mime === "text/plain";
   // Nếu trích đoạn đã bằng toàn bộ nội dung trang thì tránh hiển thị lặp.
   const quoteIsWholePage =
     !!c &&
@@ -70,9 +70,11 @@ export function SourceDetail() {
             <h2>{c.title}</h2>
             <p>
               {resource.data?.web
-                ? `Truy xuất: ${dateText(c.retrievedAt!)}`
+                ? c.retrievedAt && !Number.isNaN(Date.parse(c.retrievedAt))
+                  ? `Truy xuất: ${dateText(c.retrievedAt)}`
+                  : "Thời điểm truy xuất chưa được ghi nhận"
                 : wordSource
-                  ? `Phiên bản ${c.version} • Văn bản trích từ DOCX`
+                  ? `Phiên bản ${c.version} • Văn bản trích từ tài liệu`
                   : `Phiên bản ${c.version} • Trang nguồn ${c.page}${c.pageEnd > c.page ? `–${c.pageEnd}` : ""}`}
             </p>
             {!quoteIsWholePage && (
@@ -93,6 +95,7 @@ export function SourceDetail() {
                     {wordSource ? "Văn bản tài liệu" : `Trang nguồn ${p.page}`}
                   </h4>
                 )}
+                {p.ocr && <p>Trang có nội dung nhận diện từ ảnh; hãy đối chiếu bản gốc.</p>}
                 <pre className="source-page">{p.text}</pre>
               </section>
             ))}

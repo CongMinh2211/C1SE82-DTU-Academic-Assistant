@@ -24,7 +24,7 @@ function subscribeDraft(callback: () => void) {
 }
 const emptyDraft = () => "";
 // Quản lý bản nháp, trạng thái gửi câu hỏi, lịch sử và thao tác xem nguồn trên màn hình chat.
-export function useChatController(web: boolean) {
+export function useChatController(web: boolean, voiceMode = false, onVoiceRequest?: (id: string | null) => void) {
   const params = useSearchParams(),
     router = useRouter(),
     { notify, user, showModal, closeModal } = useApp();
@@ -139,6 +139,7 @@ export function useChatController(web: boolean) {
           conversation: cid,
           id: crypto.randomUUID(),
         };
+      if (voiceMode) onVoiceRequest?.(attempt.current.id);
       try {
         const value = await api<Conversation>("chat", {
           method: "POST",
@@ -146,7 +147,8 @@ export function useChatController(web: boolean) {
             question,
             ...(cid ? { conversationId: cid } : {}),
             requestId: attempt.current.id,
-            useWeb: web,
+            useWeb: voiceMode ? false : web,
+            documentOnly: voiceMode,
           }),
           signal: controller.current.signal,
         });
@@ -161,6 +163,7 @@ export function useChatController(web: boolean) {
         setSourceMessageId(null);
         router.replace(`${routes.chat}?c=${value.id}`);
       } catch (e) {
+        if (voiceMode) onVoiceRequest?.(null);
         // Trả câu hỏi về ô nhập khi lỗi để người dùng không phải gõ lại.
         if (!active.current || context.current !== origin) return;
         setInput(question);
@@ -180,7 +183,7 @@ export function useChatController(web: boolean) {
         }
       }
     },
-    [cid, web, router, draftKey, setInput],
+    [cid, web, voiceMode, onVoiceRequest, router, draftKey, setInput],
   );
   useEffect(() => {
     if (!q) autoAsked.current = "";

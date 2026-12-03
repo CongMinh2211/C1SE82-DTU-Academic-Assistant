@@ -14,6 +14,7 @@ export function ChatMessages({
   send,
   controller,
   bottom,
+  documentOnly = false,
 }: Pick<
   ChatController,
   | "conversation"
@@ -26,7 +27,7 @@ export function ChatMessages({
   | "send"
   | "controller"
   | "bottom"
->) {
+> & { documentOnly?: boolean }) {
   // Vùng log công bố cập nhật lịch sự cho công nghệ hỗ trợ khi có tin nhắn mới.
   return (
     <div
@@ -36,7 +37,7 @@ export function ChatMessages({
       aria-live="polite"
       aria-busy={busy}
     >
-      {conversation?.messages?.map((m) =>
+      {conversation?.messages?.map((m, index) =>
         m.role === "user" ? (
           <div className="user-bubble" key={m.id}>
             {m.content}
@@ -45,6 +46,8 @@ export function ChatMessages({
           <AnswerBubble
             key={m.id}
             message={m}
+            documentOnly={documentOnly}
+            question={conversation.messages?.slice(0, index).findLast((item) => item.role === "user")?.content || ""}
             onShowSources={() => {
               setSourceMessageId(m.id);
               setSourceReveal((value) => value + 1);
