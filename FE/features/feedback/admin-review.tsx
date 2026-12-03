@@ -3,20 +3,43 @@
 import { useState, type FormEvent } from "react";
 import { api, useResource, dateText } from "@/lib/api-client";
 import type { Citation, FeedbackRecord } from "@/lib/contracts";
+import { AdminPagination } from "@/components/admin-controls";
 import { useApp } from "@/components/app-provider";
 import { ResourceState, Status } from "@/components/live-shared";
 import { Button, Card, EmptyState, Heading, IconTile } from "@/components/ui";
 import { RevisionPreview } from "@/features/documents/components/revision-preview";
 
+const PAGE_SIZE = 10;
+
 export function FeedbackReview() {
   // Lấy phản hồi, lọc theo trạng thái và chọn mục đầu tiên nếu chưa chọn cụ thể.
   const r = useResource<FeedbackRecord[]>("admin/feedback"),
     { notify, showModal } = useApp();
-  const [status, setStatus] = useState("pending"),
+  const [status, setStatus] = useState<"pending" | "resolved">("pending"),
     [selected, setSelected] = useState(""),
+    [page, setPage] = useState(1),
     [busy, setBusy] = useState(false);
   const filtered = r.data?.filter((f) => f.status === status) || [];
-  const current = filtered.find((f) => f.id === selected) || filtered[0];
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)),
+  );
+  const visible = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+  const current = visible.find((f) => f.id === selected) || visible[0];
+
+  function changeStatus(next: "pending" | "resolved") {
+    setStatus(next);
+    setSelected("");
+    setPage(1);
+  }
+
+  function changePage(next: number) {
+    setSelected("");
+    setPage(next);
+  }
   // Dữ liệu nguồn được lưu dạng JSON; dữ liệu không đọc được trả về danh sách rỗng.
   const citations: Citation[] = (() => {
     try {
@@ -54,14 +77,14 @@ export function FeedbackReview() {
       <div className="tabs">
         <button
           aria-pressed={status === "pending"}
-          onClick={() => setStatus("pending")}
+          onClick={() => changeStatus("pending")}
         >
           Chờ xử lý ({r.data?.filter((f) => f.status === "pending").length || 0}
           )
         </button>
         <button
           aria-pressed={status === "resolved"}
-          onClick={() => setStatus("resolved")}
+          onClick={() => changeStatus("resolved")}
         >
           Đã xử lý ({r.data?.filter((f) => f.status === "resolved").length || 0}
           )
@@ -71,7 +94,7 @@ export function FeedbackReview() {
       <div className="equal-columns">
         <Card>
           <h2>Danh sách phản hồi</h2>
-          {filtered.map((f) => (
+          {visible.map((f) => (
             <button
               className={`record ${current?.id === f.id ? "selected-record" : ""}`}
               key={f.id}
@@ -86,8 +109,16 @@ export function FeedbackReview() {
               </span>
             </button>
           ))}
-          {filtered.length === 0 && (
+          {!r.loading && !r.error && filtered.length === 0 && (
             <EmptyState>Không có phản hồi trong trạng thái này.</EmptyState>
+          )}
+          {!r.loading && !r.error && (
+            <AdminPagination
+              total={filtered.length}
+              page={currentPage}
+              pageSize={PAGE_SIZE}
+              onChange={changePage}
+            />
           )}
         </Card>
         <Card>
