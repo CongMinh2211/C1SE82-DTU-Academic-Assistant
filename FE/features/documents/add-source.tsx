@@ -1,5 +1,6 @@
 // Mục đích file: Nhận file hoặc URL nguồn và gửi yêu cầu thêm tài liệu tới máy chủ.
 "use client";
+import { CrawlSchedules } from "./crawl-schedules";
 import { upload } from "@vercel/blob/client";
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -224,6 +225,7 @@ export function AddSource() {
           </Notice>
         </Card>
       </div>
+      {!docId && <CrawlSchedules />}
     </>
   );
 }
